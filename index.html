@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>GS25 모바일 금액권</title>
+  <meta property="og:title" content="GS25 모바일 금액권이 도착했습니다" />
+  <meta property="og:description" content="지금 바로 금액권을 확인하고 받아가세요." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="./IMG_0416.png" />
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: #f3f5f8;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      overflow-x: hidden;
+    }
+    .wrap {
+      max-width: 460px;
+      margin: 0 auto;
+      min-height: 100%;
+      padding: 20px 16px 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .card {
+      background: #ffffff;
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+    }
+    .badge {
+      display: inline-block;
+      background: #00a8e8;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .coupon-img {
+      width: 100%;
+      border-radius: 16px;
+      display: block;
+      object-fit: cover;
+      background: #e2e8f0;
+    }
+    .title {
+      font-size: 20px;
+      font-weight: 800;
+      color: #0f172a;
+      margin: 16px 0 6px;
+    }
+    .desc {
+      font-size: 14px;
+      color: #475569;
+      line-height: 1.5;
+      margin: 0;
+    }
+    .btn {
+      width: 100%;
+      margin-top: 18px;
+      padding: 16px;
+      border: 0;
+      border-radius: 16px;
+      background: #0077ff;
+      color: #fff;
+      font-size: 17px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn:active { transform: scale(0.98); }
+
+    .scare-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      background: #000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .scare-overlay.active {
+      display: flex;
+    }
+    .scare-video {
+      width: 100vw;
+      height: 100vh;
+      object-fit: cover;
+    }
+    .close-btn {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100000;
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.4);
+      background: rgba(0,0,0,0.65);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      display: none;
+    }
+    .scare-overlay.active + .close-btn {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <span class="badge">GS25 GIFT</span>
+      <img class="coupon-img" src="./IMG_0416.png" alt="GS25 금액권" />
+      <h1 class="title">모바일 금액권이 도착했어요</h1>
+      <p class="desc">아래 버튼을 누르면 쿠폰 등록 화면으로 이동합니다.</p>
+      <button id="claimBtn" class="btn" type="button">선물 받기</button>
+    </div>
+  </div>
+
+  <div id="scareOverlay" class="scare-overlay" aria-hidden="true">
+    <video id="scareVideo" class="scare-video" src="./scare.mp4" playsinline webkit-playsinline preload="auto"></video>
+  </div>
+  <button id="closeBtn" class="close-btn" type="button">닫기</button>
+
+  <script>
+    const claimBtn = document.getElementById('claimBtn');
+    const scareOverlay = document.getElementById('scareOverlay');
+    const scareVideo = document.getElementById('scareVideo');
+    const closeBtn = document.getElementById('closeBtn');
+
+    claimBtn.addEventListener('click', async () => {
+      scareOverlay.classList.add('active');
+      scareVideo.currentTime = 0;
+      scareVideo.muted = false;
+      scareVideo.volume = 1.0;
+
+      if (navigator.vibrate) {
+        navigator.vibrate([300, 80, 400, 80, 600]);
+      }
+
+      try {
+        await scareVideo.play();
+      } catch (e) {
+        scareVideo.controls = true;
+      }
+
+      try {
+        if (scareOverlay.requestFullscreen) {
+          await scareOverlay.requestFullscreen();
+        }
+      } catch (_) {}
+    });
+
+    closeBtn.addEventListener('click', () => {
+      scareVideo.pause();
+      scareVideo.currentTime = 0;
+      scareOverlay.classList.remove('active');
+      if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+    });
+  </script>
+</body>
+</html>
